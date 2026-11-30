@@ -1,0 +1,98 @@
+﻿# NEON HEIST
+
+**Metro Assault & Escape** is a cyberpunk-inspired 3D browser shooter built with **Three.js** and **Vite**. Fight through a neon-lit metro environment, survive enemy waves, take down the boss, disable the laser security systems, and escape through the vault portal.
+
+## Features
+
+- First-person 3D shooter gameplay in a procedurally generated maze-like metro environment.
+- Multiple enemy types, including runners, drones, brutes, and a boss encounter.
+- Combat with mouse aiming, shooting, and aim-down-sights support.
+- Special abilities: **EMP Nova** to disrupt enemies and **Kinetic Aegis** for temporary protection.
+- Sprinting, health, mana, cooldowns, score, and kill tracking.
+- Laser security gates that must be disabled to clear the escape route.
+- Dynamic audio that shifts between ambient, combat, and boss moods, with sound effects for gameplay actions.
+- Difficulty progression and a local top-10 leaderboard.
+
+## Gameplay Controls
+
+| Input | Action |
+| --- | --- |
+| `W` `A` `S` `D` | Move |
+| Mouse | Look / aim |
+| Left Click | Shoot |
+| Right Click | Aim down sights |
+| `Shift` | Sprint |
+| `Q` | EMP Nova |
+| `E` | Kinetic Aegis |
+| `Esc` | Release mouse pointer lock |
+
+## Getting Started
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) (npm included)
+- A modern desktop browser with WebGL support
+
+### Run locally
+
+```bash
+git clone https://github.com/alpnoire/NEON-HEIST.git
+cd NEON-HEIST
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite in your browser.
+
+### Production build
+
+```bash
+npm run build
+```
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Leaderboard Note
+
+The current leaderboard is stored in the browser using `localStorage`. Scores are therefore local to the browser and device where the game is played. It is not yet a shared online leaderboard across multiple devices.
+
+## Tech Stack
+
+- JavaScript (ES modules)
+- [Three.js](https://threejs.org/) for 3D rendering
+- [Vite](https://vite.dev/) for development and production builds
+- Web Audio API for synthesized music and sound effects
+- HTML and CSS for the game interface
+
+## Project Structure
+
+```text
+neon-heist/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── audio.js
+│   ├── main.js
+│   └── style.css
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js
+```
+
+## Project Status
+
+Playable prototype. Gameplay, visuals, audio, and features are actively being refined.
+
+## Author
+
+**Arslan Siddique**  
+GitHub: [@alpnoire](https://github.com/alpnoire)
+
+---
+
+*Built with Three.js, JavaScript, and a love for neon-lit action games.*
