@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEON HEIST | Metro Assault & Escape</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <div id="damage-vignette"></div>
+    <div id="shield-vignette"></div>
+
+    <!-- START / ENTER NAME SCREEN -->
+    <div id="start-modal" class="modal-overlay active">
+      <div class="start-box">
+        <h1 class="game-title">NEON <span>HEIST</span></h1>
+        <p class="game-subtitle">Metro Assault & Escape</p>
+
+        <div class="name-section">
+          <label for="player-name-input">ENTER YOUR NAME</label>
+          <div class="input-wrap">
+            <input
+              id="player-name-input"
+              type="text"
+              maxlength="16"
+              placeholder="Enter your name..."
+              autocomplete="off"
+              spellcheck="false"
+              autofocus
+            />
+          </div>
+        </div>
+
+        <button id="start-game-btn" class="play-btn">START GAME</button>
+
+        <div class="controls-guide">
+          <p><b>WASD</b> Move &bull; <b>MOUSE</b> Aim &bull; <b>LEFT CLICK</b> Shoot &bull; <b>RIGHT CLICK</b> Aim Down Sights</p>
+          <p><b>SHIFT</b> Sprint &bull; <b>[Q]</b> EMP Blast &bull; <b>[E]</b> Shield Boost</p>
+          <p><b>ADS</b> and shoot the tiny button to kill a laser grid</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div class="topbar">
+      <div class="logo-group">
+        <div class="logo">NEON <span>HEIST</span></div>
+        <div class="operative-badge">PLAYER: <b id="hud-player-name">PLAYER</b></div>
+        <div class="objective-tag">OBJ: <b id="objective-text">FIND VAULT & SLAY WARDEN</b></div>
+      </div>
+
+      <div class="timer-container">
+        <div class="timer-label">METRO COLLAPSE</div>
+        <div id="timer-display" class="timer-display">02:30</div>
+        <div id="waypoint-badge" class="waypoint-badge locked">
+          <span id="waypoint-arrow" class="arrow">▲</span>
+          <span id="waypoint-dist">--</span>
+          <span id="waypoint-status" class="status">VAULT LOCKED</span>
+        </div>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-label">SCORE</div>
+        <div id="score" class="stat-score">0</div>
+      </div>
+    </div>
+
+    <!-- BOSS HEALTH BAR -->
+    <div id="boss-bar-wrap">
+      <div class="boss-title-row">
+        <span>THE DOORKEEPER</span>
+        <span>SUBWAY WARDEN</span>
+      </div>
+      <div class="boss-track">
+        <div id="boss-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- VITAL GAUGES -->
+    <div class="vital-panel">
+      <div class="vital-row">
+        <div class="vital-header">
+          <span class="label-shield">SHIELD</span>
+          <span id="shield-text">100 / 100</span>
+        </div>
+        <div class="vital-track"><div id="shield-bar"></div></div>
+      </div>
+
+      <div class="vital-row">
+        <div class="vital-header">
+          <span class="label-health">HEALTH</span>
+          <span id="health-text">100 / 100</span>
+        </div>
+        <div class="vital-track"><div id="health-bar"></div></div>
+      </div>
+
+      <div class="vital-row">
+        <div class="vital-header">
+          <span class="label-mana">CYBER MANA</span>
+          <span id="mana-text">100 / 100</span>
+        </div>
+        <div class="vital-track"><div id="mana-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- ABILITIES DOCK -->
+    <div class="abilities-dock">
+      <div class="ability-slot">
+        <div id="emp-slot" class="ability-box ready-magic">
+          <span class="key">Q</span>
+          <span class="mana-cost">35 MP</span>
+          <div id="emp-cd" class="cd-overlay"></div>
+        </div>
+        <span class="ability-name">EMP NOVA</span>
+      </div>
+
+      <div class="ability-slot">
+        <div id="aegis-slot" class="ability-box ready">
+          <span class="key">E</span>
+          <span class="mana-cost">40 MP</span>
+          <div id="aegis-cd" class="cd-overlay"></div>
+        </div>
+        <span class="ability-name">AEGIS WARD</span>
+      </div>
+    </div>
+
+    <div id="message">ENTER THE LABYRINTH - HUNT THE WARDEN</div>
+
+    <div id="hitmarker"></div>
+    <div id="crosshair">
+      <i></i><b></b><em></em><strong></strong><span></span>
+    </div>
+
+    <div class="controls-hint">
+      <span>WASD</span> MOVE | <span>SHIFT</span> SPRINT<br>
+      <span>LMB</span> SHOOT | <span>RMB</span> ADS ZOOM<br>
+      <span>[Q]</span> EMP NOVA | <span>[E]</span> KINETIC AEGIS<br>
+      <span>ADS</span> SHOOT LASER BUTTON TO CUT GRID
+    </div>
+
+    <!-- GAME OVER SCREEN WITH TOP 10 LEADERBOARD -->
+    <div id="game-over" class="modal-overlay">
+      <div id="result-box" class="result-box">
+        <h1 id="result-title"></h1>
+        <p id="result-description"></p>
+
+        <div class="result-metrics">
+          <div>
+            <div class="metric-title">PLAYER</div>
+            <div id="metric-name" class="metric-val text-cyan">PLAYER</div>
+          </div>
+          <div>
+            <div class="metric-title">FINAL SCORE</div>
+            <div id="metric-score" class="metric-val">0</div>
+          </div>
+          <div>
+            <div class="metric-title">KILLS</div>
+            <div id="metric-kills" class="metric-val">0</div>
+          </div>
+        </div>
+
+        <!-- TOP 10 LEADERBOARD -->
+        <div class="leaderboard-section">
+          <div class="leaderboard-header">
+            <span class="leaderboard-title">🏆 TOP 10 LEADERBOARD</span>
+            <span class="leaderboard-sub">HIGHEST SCORES</span>
+          </div>
+
+          <div class="leaderboard-table-wrap">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>PLAYER</th>
+                  <th>SCORE</th>
+                  <th>KILLS</th>
+                  <th>RESULT</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-rows">
+                <!-- Scores dynamically rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="restart" class="play-btn">PLAY AGAIN</button>
+          <button id="change-name-btn" class="btn-secondary">CHANGE NAME</button>
+          <button id="clear-leaderboard" class="btn-secondary">RESET SCORES</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
