@@ -1,4 +1,4 @@
-﻿# NEON HEIST
+# NEON HEIST
 
 **Metro Assault & Escape** is a cyberpunk-inspired 3D browser shooter built with **Three.js** and **Vite**. Fight through a neon-lit metro environment, survive enemy waves, take down the boss, disable the laser security systems, and escape through the vault portal.
 
@@ -13,6 +13,23 @@
 - Dynamic audio that shifts between ambient, combat, and boss moods, with sound effects for gameplay actions.
 - Difficulty progression and a local top-10 leaderboard.
 
+## Gameplay Gallery
+
+### Subway Warden boss encounter
+
+![Subway Warden boss encounter](public/Screenshot/gameplay-boss.png)
+
+### Kinetic Aegis
+
+![Kinetic Aegis shield ability](public/Screenshot/kinetic-aegis.png)
+
+### Drone combat
+
+![Drone combat encounter](public/Screenshot/drone-combat.png)
+
+### EMP Nova
+
+![EMP Nova ability](public/Screenshot/emp-nova.png)
 ## Gameplay Controls
 
 | Input | Action |
