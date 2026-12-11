@@ -201,22 +201,60 @@ export function createGameAudio() {
 
   function gunshot() {
     init();
-    // A tighter, punchier sci-fi rifle report: sharp transient, low-end body, and a short mechanical tail.
-    noise(0.085, 0.34);
+
+    // Layered plasma-rifle shot: a crisp crack, descending energy pulse,
+    // deep impact and a short electrical tail. Entirely synthesized offline.
     const now = context.currentTime;
-    const body = context.createOscillator();
-    const bodyGain = context.createGain();
-    body.type = 'sawtooth';
-    body.frequency.setValueAtTime(125, now);
-    body.frequency.exponentialRampToValueAtTime(42, now + 0.095);
-    bodyGain.gain.setValueAtTime(0.19, now);
-    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-    body.connect(bodyGain);
-    bodyGain.connect(sfxBus);
-    body.start(now);
-    body.stop(now + 0.12);
-    tone(1450, 0.025, 'square', 0.045);
-    tone(75, 0.16, 'triangle', 0.1);
+
+    // Sharp firing transient.
+    const crackLength = Math.floor(context.sampleRate * 0.055);
+    const crackBuffer = context.createBuffer(1, crackLength, context.sampleRate);
+    const crackData = crackBuffer.getChannelData(0);
+    for (let i = 0; i < crackLength; i++) {
+      crackData[i] = (Math.random() * 2 - 1) * (1 - i / crackLength);
+    }
+    const crack = context.createBufferSource();
+    const crackFilter = context.createBiquadFilter();
+    const crackGain = context.createGain();
+    crack.buffer = crackBuffer;
+    crackFilter.type = 'highpass';
+    crackFilter.frequency.setValueAtTime(900, now);
+    crackGain.gain.setValueAtTime(0.24, now);
+    crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    crack.connect(crackFilter);
+    crackFilter.connect(crackGain);
+    crackGain.connect(sfxBus);
+    crack.start(now);
+
+    // Descending energy core.
+    const pulse = context.createOscillator();
+    const pulseGain = context.createGain();
+    pulse.type = 'sawtooth';
+    pulse.frequency.setValueAtTime(520, now);
+    pulse.frequency.exponentialRampToValueAtTime(105, now + 0.13);
+    pulseGain.gain.setValueAtTime(0.13, now);
+    pulseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    pulse.connect(pulseGain);
+    pulseGain.connect(sfxBus);
+    pulse.start(now);
+    pulse.stop(now + 0.16);
+
+    // Heavy low-end punch.
+    const thump = context.createOscillator();
+    const thumpGain = context.createGain();
+    thump.type = 'triangle';
+    thump.frequency.setValueAtTime(92, now);
+    thump.frequency.exponentialRampToValueAtTime(38, now + 0.19);
+    thumpGain.gain.setValueAtTime(0.25, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+    thump.connect(thumpGain);
+    thumpGain.connect(sfxBus);
+    thump.start(now);
+    thump.stop(now + 0.22);
+
+    // Brief metallic/electrical tail.
+    tone(1850, 0.045, 'square', 0.035);
+    tone(740, 0.09, 'sine', 0.045);
   }
 
   function emp() {
