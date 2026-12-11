@@ -98,8 +98,8 @@ gameAudio.setMood('ambient');
 // =============================================
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x070b0f);
-scene.fog = new THREE.Fog(0x070b0f, 16, 65);
+scene.background = new THREE.Color(0x9bc9e8);
+scene.fog = new THREE.Fog(0xb8d8e9, 105, 205);
 
 const camera = new THREE.PerspectiveCamera(
   75,
@@ -132,9 +132,9 @@ let playerName = localStorage.getItem(PLAYER_NAME_KEY) || 'GHOST';
 let gameStarted = false;
 
 const GAME_TIME = 150;
-const CELL = 5;
-const SIZE = 13;
-const WALL_HEIGHT = 7.5;
+const CELL = 6;
+const SIZE = 19;
+const WALL_HEIGHT = 9.5;
 
 const PLAYER_SPEED = 7;
 const SPRINT_SPEED = 10.5;
@@ -190,6 +190,7 @@ const enemies = [];
 const enemyProjectiles = [];
 const wallObjects = [];
 const shockwaves = [];
+const combatEffects = [];
 const clock = new THREE.Clock();
 
 // =============================================
@@ -300,10 +301,10 @@ function renderLeaderboard(currentEntry = null) {
 // OPTIMIZED SUBWAY LIGHTING
 // =============================================
 
-scene.add(new THREE.HemisphereLight(0x6688a4, 0x141a20, 2.2));
+scene.add(new THREE.HemisphereLight(0xe8f7ff, 0x526b3d, 2.7));
 
-const overheadLight = new THREE.DirectionalLight(0xcce4f8, 1.4);
-overheadLight.position.set(15, 32, 15);
+const overheadLight = new THREE.DirectionalLight(0xfff1d2, 3.0);
+overheadLight.position.set(35, 55, 24);
 overheadLight.castShadow = true;
 overheadLight.shadow.mapSize.width = 1024;
 overheadLight.shadow.mapSize.height = 1024;
@@ -402,9 +403,9 @@ if (startExit) {
 // =============================================
 
 const floorMat = new THREE.MeshStandardMaterial({
-  color: 0x161a1e,
-  roughness: 0.95,
-  metalness: 0.1
+  color: 0x66834b,
+  roughness: 1,
+  metalness: 0
 });
 
 const floor = new THREE.Mesh(
@@ -416,15 +417,11 @@ floor.receiveShadow = true;
 scene.add(floor);
 
 const railSteelMat = new THREE.MeshStandardMaterial({
-  color: 0x8896a2,
-  metalness: 0.85,
-  roughness: 0.25
+  color: 0x8896a2, metalness: 0.85, roughness: 0.25
 });
 
 const sleeperWoodMat = new THREE.MeshStandardMaterial({
-  color: 0x221c18,
-  roughness: 0.9,
-  metalness: 0.1
+  color: 0x221c18, roughness: 0.9, metalness: 0.1
 });
 
 const sleeperMatrices = [];
@@ -494,15 +491,15 @@ scene.add(railInstanced);
 
 const metroWallGeo = new THREE.BoxGeometry(CELL, WALL_HEIGHT, 0.5);
 const metroWallMat = new THREE.MeshStandardMaterial({
-  color: 0x222a30,
-  roughness: 0.9,
-  metalness: 0.2
+  color: 0xaaa58e,
+  roughness: 0.96,
+  metalness: 0.02
 });
 
 const hazardMat = new THREE.MeshBasicMaterial({ color: 0xffbb00 });
-const conduitMat = new THREE.MeshStandardMaterial({ color: 0x0c0f12, metalness: 0.7, roughness: 0.4 });
-const steelArchMat = new THREE.MeshStandardMaterial({ color: 0x182026, metalness: 0.8, roughness: 0.3 });
-const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xddf4ff });
+const conduitMat = new THREE.MeshStandardMaterial({ color: 0x68716f, metalness: 0.55, roughness: 0.45 });
+const steelArchMat = new THREE.MeshStandardMaterial({ color: 0x68746c, metalness: 0.55, roughness: 0.4 });
+const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff2b8 });
 
 const hazardMatrices = [];
 const conduitMatrices = [];
@@ -549,6 +546,88 @@ for (let z = 0; z < SIZE; z++) {
     if (cell.walls[3]) createMetroWall(cx - CELL / 2, cz, false);
     if (x === SIZE - 1 && cell.walls[1]) createMetroWall(cx + CELL / 2, cz, false);
     if (z === SIZE - 1 && cell.walls[2]) createMetroWall(cx, cz + CELL / 2, true);
+  }
+}
+
+// MAZE RUNNER ENVIRONMENT DETAILS: sandstone coping, ivy and planted corners.
+const wallCapMat = new THREE.MeshStandardMaterial({ color: 0xc5b99a, roughness: 0.9 });
+const ivyStemMat = new THREE.MeshStandardMaterial({ color: 0x315b32, roughness: 1 });
+const ivyLeafMat = new THREE.MeshStandardMaterial({ color: 0x4f873c, roughness: 0.95 });
+const shrubMat = new THREE.MeshStandardMaterial({ color: 0x47763a, roughness: 1 });
+const flowerMat = new THREE.MeshStandardMaterial({ color: 0xe6c66e, roughness: 1 });
+
+function decorateMazeWall(x, z, horizontal, seed) {
+  const cap = new THREE.Mesh(
+    new THREE.BoxGeometry(horizontal ? CELL + 0.55 : 0.68, 0.32, horizontal ? 0.68 : CELL + 0.55),
+    wallCapMat
+  );
+  cap.position.set(x, WALL_HEIGHT + 0.12, z);
+  cap.castShadow = true;
+  scene.add(cap);
+
+  if (seed % 3 !== 0) return;
+  const faceOffset = horizontal ? 0.29 : 0.29;
+  const faceX = x + (horizontal ? 0 : faceOffset);
+  const faceZ = z + (horizontal ? faceOffset : 0);
+  const vineCount = 2 + (seed % 2);
+  for (let v = 0; v < vineCount; v++) {
+    const along = (v - (vineCount - 1) / 2) * 1.35;
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.045, 4.6 + (v % 2) * 0.8, 6),
+      ivyStemMat
+    );
+    stem.position.set(
+      faceX + (horizontal ? along : 0),
+      2.7,
+      faceZ + (horizontal ? 0 : along)
+    );
+    scene.add(stem);
+
+    for (let leaf = 0; leaf < 5; leaf++) {
+      const leafMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 7, 6),
+        ivyLeafMat
+      );
+      const side = leaf % 2 ? 1 : -1;
+      leafMesh.scale.set(1.35, 0.55, 0.8);
+      leafMesh.position.set(
+        faceX + (horizontal ? along + side * 0.24 : side * 0.24),
+        0.9 + leaf * 0.86,
+        faceZ + (horizontal ? side * 0.24 : along)
+      );
+      scene.add(leafMesh);
+    }
+  }
+}
+
+let wallDecorationSeed = 0;
+for (let z = 0; z < SIZE; z++) {
+  for (let x = 0; x < SIZE; x++) {
+    const cell = maze[z][x];
+    const cx = worldX(x);
+    const cz = worldZ(z);
+    if (cell.walls[0]) decorateMazeWall(cx, cz - CELL / 2, true, wallDecorationSeed++);
+    if (cell.walls[3]) decorateMazeWall(cx - CELL / 2, cz, false, wallDecorationSeed++);
+    if (x === SIZE - 1 && cell.walls[1]) decorateMazeWall(cx + CELL / 2, cz, false, wallDecorationSeed++);
+    if (z === SIZE - 1 && cell.walls[2]) decorateMazeWall(cx, cz + CELL / 2, true, wallDecorationSeed++);
+  }
+}
+
+// Small planted corners add scale and colour without blocking the maze lanes.
+for (let z = 1; z < SIZE - 1; z += 2) {
+  for (let x = 1; x < SIZE - 1; x += 2) {
+    if ((x * 7 + z * 11) % 5 !== 0 || (x < 3 && z < 3)) continue;
+    const cx = worldX(x);
+    const cz = worldZ(z);
+    for (const [ox, oz] of [[-1.75, -1.65], [1.75, 1.65]]) {
+      const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.48, 8, 7), shrubMat);
+      shrub.scale.set(1.35, 0.7, 1);
+      shrub.position.set(cx + ox, 0.32, cz + oz);
+      scene.add(shrub);
+      const flower = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), flowerMat);
+      flower.position.set(cx + ox + 0.18, 0.62, cz + oz);
+      scene.add(flower);
+    }
   }
 }
 
@@ -852,6 +931,18 @@ function addLaserCurtain(opening, role, withButton) {
     button.userData.gate = gate;
   }
 
+  if (role === 'trap') {
+    gate.trap = true;
+    gate.trapClock = Math.random() * 8.5;
+    gate.trapCycle = 8.5;
+    gate.trapWarning = 1.8;
+    gate.active = false;
+    for (const beam of gate.beams) {
+      beam.visible = false;
+      beam.material.color.setHex(0xffb52e);
+    }
+  }
+
   laserGates.push(gate);
 }
 
@@ -903,6 +994,15 @@ function placeLaserGates() {
     if (chosen.has(index)) continue;
     chosen.add(index);
     addLaserCurtain(corridor[index], 'corridor', true);
+  }
+
+  // Timed tripwire traps: amber warning, active red beams, then a safe cooldown.
+  for (const t of [0.46, 0.86]) {
+    if (!corridor.length) break;
+    const index = Math.min(corridor.length - 1, Math.floor(corridor.length * t));
+    if (chosen.has(index)) continue;
+    chosen.add(index);
+    addLaserCurtain(corridor[index], 'trap', false);
   }
 }
 
@@ -956,6 +1056,25 @@ function updateLaserGates(delta) {
   laserTime += delta;
   for (const gate of laserGates) {
     if (gate.damageCooldown > 0) gate.damageCooldown -= delta;
+
+    if (gate.trap) {
+      gate.trapClock = (gate.trapClock + delta) % gate.trapCycle;
+      const warning = gate.trapClock < gate.trapWarning;
+      const activeEnd = gate.trapWarning + 4.5;
+      const shouldBeActive = gate.trapClock >= gate.trapWarning && gate.trapClock < activeEnd;
+      if (gate.active !== shouldBeActive) {
+        gate.active = shouldBeActive;
+        for (const beam of gate.beams) beam.visible = shouldBeActive || warning;
+      }
+      for (const beam of gate.beams) {
+        beam.material.color.setHex(warning ? 0xffb52e : 0xff2244);
+        beam.material.opacity = warning
+          ? 0.28 + Math.sin(laserTime * 9) * 0.18
+          : 0.62 + Math.sin(laserTime * 16 + gate.phase) * 0.28;
+      }
+      continue;
+    }
+
     if (!gate.active) continue;
     const pulse = 0.62 + Math.sin(laserTime * 16 + gate.phase) * 0.28;
     for (const beam of gate.beams) beam.material.opacity = pulse;
@@ -1253,6 +1372,8 @@ const cameraForward = new THREE.Vector3();
 const cameraRaycaster = new THREE.Raycaster();
 
 let currentFov = 75;
+let cameraYaw = yaw;
+let cameraPitch = pitch;
 
 function updateCamera(delta) {
   ads += ((aiming ? 1 : 0) - ads) * (1 - Math.exp(-14 * delta));
@@ -1267,14 +1388,19 @@ function updateCamera(delta) {
     camera.updateProjectionMatrix();
   }
 
-  const cosPitch = Math.cos(pitch);
+  // Smooth view-angle interpolation removes abrupt mouse snaps without changing input response.
+  const yawDelta = Math.atan2(Math.sin(yaw - cameraYaw), Math.cos(yaw - cameraYaw));
+  cameraYaw += yawDelta * (1 - Math.exp(-18 * delta));
+  cameraPitch += (pitch - cameraPitch) * (1 - Math.exp(-16 * delta));
+
+  const cosPitch = Math.cos(cameraPitch);
   cameraForward.set(
-    Math.sin(yaw) * cosPitch,
-    Math.sin(pitch),
-    -Math.cos(yaw) * cosPitch
+    Math.sin(cameraYaw) * cosPitch,
+    Math.sin(cameraPitch),
+    -Math.cos(cameraYaw) * cosPitch
   ).normalize();
 
-  cameraRight.set(Math.cos(yaw), 0, Math.sin(yaw)).normalize();
+  cameraRight.set(Math.cos(cameraYaw), 0, Math.sin(cameraYaw)).normalize();
 
   cameraDesired.copy(player.position);
   cameraDesired.y += 2.15;
@@ -1295,14 +1421,15 @@ function updateCamera(delta) {
     cameraDesired.copy(origin).addScaledVector(offset, Math.max(0.5, hit.distance - 0.3));
   }
 
-  camera.position.lerp(cameraDesired, 1 - Math.exp(-14 * delta));
+  camera.position.lerp(cameraDesired, 1 - Math.exp(-10 * delta));
   cameraTarget.copy(camera.position).addScaledVector(cameraForward, 50);
-  camera.lookAt(cameraTarget);
-
   if (shake > 0) {
-    camera.rotateX((Math.random() - 0.5) * shake * 0.012);
-    camera.rotateY((Math.random() - 0.5) * shake * 0.012);
+    // Deterministic micro-shake avoids the harsh frame-to-frame jitter of random rotation.
+    const t = clock.elapsedTime;
+    cameraTarget.x += Math.sin(t * 31) * shake * 0.018;
+    cameraTarget.y += Math.cos(t * 27) * shake * 0.012;
   }
+  camera.lookAt(cameraTarget);
 }
 
 // =============================================
@@ -1446,14 +1573,18 @@ function castEmpNova() {
   }
 
   for (const enemy of enemies) {
-    if (!enemy.alive) continue;
+    // The Doorkeeper is insulated from EMP. Its shield must be broken with weapon fire.
+    if (!enemy.alive || enemy.type === 'boss') continue;
     const dist = enemy.group.position.distanceTo(player.position);
     if (dist <= 10) {
-            enemy.hp -= 95;
+      enemy.hp -= 95;
       enemy.attackCooldown += 1.5;
+      spawnCombatImpact(enemy.group.position.clone().add(new THREE.Vector3(0, 1.1, 0)), 0x7df7ff, 8);
       if (enemy.hp <= 0) {
+        spawnCombatImpact(enemy.group.position.clone().add(new THREE.Vector3(0, 1.5, 0)), enemy.type === 'boss' ? 0xff2244 : 0xffbb55, enemy.type === 'boss' ? 48 : 18);
         score += enemy.points;
         kills++;
+        mana = Math.min(MAX_MANA, mana + 20);
         removeEnemy(enemy);
       }
     }
@@ -1525,7 +1656,7 @@ const enemySettings = {
     height: 0.8
   },
   boss: {
-    hp: 900,
+    hp: 2400,
     speed: 2.2,
     damage: 30,
     points: 4000,
@@ -1535,15 +1666,11 @@ const enemySettings = {
 };
 
 const enemyMetalMat = new THREE.MeshStandardMaterial({
-  color: 0x1f272e,
-  metalness: 0.7,
-  roughness: 0.35
+  color: 0x263b46, metalness: 0.48, roughness: 0.3
 });
 
 const enemyArmorMat = new THREE.MeshStandardMaterial({
-  color: 0x2e3b44,
-  metalness: 0.55,
-  roughness: 0.4
+  color: 0x58717a, metalness: 0.32, roughness: 0.38
 });
 
 const stalkerOpticGlow = new THREE.MeshBasicMaterial({ color: 0xff3322 });
@@ -1551,7 +1678,7 @@ const enforcerHazardMat = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
 const titanCrimsonMat = new THREE.MeshBasicMaterial({ color: 0xff1133 });
 
 function buildRunnerModel(group) {
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.4), enemyArmorMat);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.29, 0.52, 5, 10), enemyArmorMat);
   torso.rotation.x = 0.35;
   torso.position.set(0, 0.95, 0.1);
   group.add(torso);
@@ -1562,7 +1689,7 @@ function buildRunnerModel(group) {
     group.add(spine);
   }
 
-  const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.26, 0.45), enemyMetalMat);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), enemyMetalMat);
   headMesh.position.set(0, 1.25, -0.2);
   headMesh.rotation.x = 0.2;
   group.add(headMesh);
@@ -1587,7 +1714,7 @@ function buildRunnerModel(group) {
 }
 
 function buildBruteModel(group) {
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.85), enemyArmorMat);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.48, 0.55, 5, 10), enemyArmorMat);
   torso.position.y = 1.35;
   group.add(torso);
 
@@ -1596,7 +1723,7 @@ function buildBruteModel(group) {
   group.add(stripe);
 
   for (const s of [-1, 1]) {
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.65), enemyMetalMat);
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), enemyMetalMat);
     pad.position.set(s * 0.75, 1.85, 0);
     group.add(pad);
 
@@ -1610,7 +1737,7 @@ function buildBruteModel(group) {
   cannon.position.set(0.65, 2.1, -0.2);
   group.add(cannon);
 
-  const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.45), enemyMetalMat);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 10), enemyMetalMat);
   headMesh.position.set(0, 1.95, -0.15);
   group.add(headMesh);
 
@@ -1656,12 +1783,12 @@ function buildDroneModel(group) {
 
 function buildBossModel(group) {
   const titanMat = enemyMetalMat;
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 1.1), titanMat);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.72, 1.05, 6, 12), titanMat);
   torso.position.y = 2.1;
   group.add(torso);
 
   for (const s of [-1, 1]) {
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.95), titanMat);
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.48, 14, 12), titanMat);
     pad.position.set(s * 1.2, 2.8, 0);
     pad.rotation.z = s * 0.25;
     group.add(pad);
@@ -1680,7 +1807,7 @@ function buildBossModel(group) {
     group.add(muzzle);
   }
 
-  const helm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), titanMat);
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 12), titanMat);
   helm.position.set(0, 3.3, -0.1);
   group.add(helm);
 
@@ -1760,6 +1887,7 @@ function spawnEnemy(type, forcedPos = null) {
 
   let droneParts = null;
   let bodyMesh = null;
+  let shieldMesh = null;
 
   if (type === 'drone') {
     droneParts = buildDroneModel(group);
@@ -1772,9 +1900,24 @@ function spawnEnemy(type, forcedPos = null) {
     bodyMesh = buildBruteModel(group);
   }
 
+  if (type === 'boss') {
+    shieldMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(2.45, 24, 16),
+      new THREE.MeshBasicMaterial({
+        color: 0x20dfff,
+        transparent: true,
+        opacity: 0.2,
+        wireframe: true,
+        depthWrite: false
+      })
+    );
+    shieldMesh.position.y = 2.0;
+    group.add(shieldMesh);
+  }
+
   const pos = forcedPos || getValidSpawnPosition();
   const spawnY = type === 'drone' ? 3.6 : 0;
-  group.position.set(pos.x, spawnY, pos.z);
+  group.position.set(pos.x, type === 'boss' ? -10 : spawnY, pos.z);
   scene.add(group);
 
 const enemyObj = {
@@ -1782,8 +1925,11 @@ const enemyObj = {
   group,
   body: bodyMesh,
   droneParts,
+  shieldMesh,
   hp: data.hp,
   maxHp: data.hp,
+  shieldHp: type === 'boss' ? 900 : 0,
+  maxShieldHp: type === 'boss' ? 900 : 0,
   speed: data.speed,
   damage: data.damage,
   points: data.points,
@@ -1795,7 +1941,9 @@ const enemyObj = {
   attackCooldown: 1.2 + Math.random(),
   attackWindup: 0,
   slamCooldown: 3.0,
-  summonTriggered: false
+  summonTriggered: false,
+  introTimer: type === 'boss' ? 3.2 : 0,
+  phase: 1
 };
 
 if (swarmActive && type !== 'boss') {
@@ -1886,7 +2034,33 @@ function updateEnemies(delta) {
   for (const enemy of enemies) {
     if (!enemy.alive) continue;
 
-    if (enemy.type === 'drone') {
+    if (enemy.type === 'boss') {
+      enemy.shieldMesh && (enemy.shieldMesh.rotation.y += delta * 0.65);
+      if (enemy.shieldMesh?.visible) {
+        enemy.shieldMesh.material.opacity = 0.16 + Math.sin(clock.elapsedTime * 3.2) * 0.045;
+      }
+      if (enemy.introTimer > 0) {
+        enemy.introTimer = Math.max(0, enemy.introTimer - delta);
+        const progress = 1 - enemy.introTimer / 3.2;
+        const eased = progress * progress * (3 - 2 * progress);
+        enemy.group.position.y = -10 + eased * 10;
+        enemy.group.rotation.y += delta * 0.9;
+        if (enemy.introTimer === 0) {
+          enemy.group.position.y = 0;
+          showMessage('⚠ THE DOORKEEPER IS ONLINE. BREAK ITS SHIELD!', '#ff3355');
+        }
+        continue;
+      }
+      const phase = enemy.hp <= enemy.maxHp * 0.25 ? 3 : enemy.hp <= enemy.maxHp * 0.55 ? 2 : 1;
+      if (phase !== enemy.phase) {
+        enemy.phase = phase;
+        enemy.speed = phase === 1 ? 2.2 : phase === 2 ? 2.75 : 3.25;
+        enemy.attackCooldown = Math.min(enemy.attackCooldown, phase === 3 ? 0.45 : 0.8);
+        showMessage(phase === 2 ? '⚠ WARDEN OVERDRIVE: PHASE 2' : '☠ WARDEN RAGE: FINAL PHASE', '#ff3355');
+      }
+      enemy.group.position.y = Math.sin(clock.elapsedTime * 2.2) * 0.08;
+      enemy.group.rotation.z = Math.sin(clock.elapsedTime * 1.7) * 0.025;
+    } else if (enemy.type === 'drone') {
       enemy.hoverPhase += 3.5 * delta;
       enemy.group.position.y = 3.6 + Math.sin(enemy.hoverPhase) * 0.25;
       if (enemy.droneParts && enemy.droneParts.rotors) {
@@ -1894,6 +2068,14 @@ function updateEnemies(delta) {
           rotor.rotation.z += 25 * delta;
         }
       }
+    }
+
+    if (enemy.type === 'runner') {
+      enemy.group.position.y = Math.abs(Math.sin(clock.elapsedTime * 10 + enemy.hoverPhase)) * 0.12;
+      enemy.group.rotation.z = Math.sin(clock.elapsedTime * 8 + enemy.hoverPhase) * 0.045;
+    } else if (enemy.type === 'brute') {
+      enemy.group.position.y = Math.sin(clock.elapsedTime * 2.8 + enemy.hoverPhase) * 0.035;
+      enemy.group.rotation.z = Math.sin(clock.elapsedTime * 1.8 + enemy.hoverPhase) * 0.018;
     }
 
     const cell = cellAt(enemy.group.position);
@@ -1949,6 +2131,38 @@ function updateEnemies(delta) {
 // =============================================
 // ENEMY ATTACKS & PROJECTILES
 // =============================================
+
+function spawnCombatImpact(position, color = 0x7df7ff, count = 9) {
+  for (let i = 0; i < count; i++) {
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.035 + Math.random() * 0.045, 5, 5), material);
+    mesh.position.copy(position);
+    scene.add(mesh);
+    combatEffects.push({
+      mesh,
+      velocity: new THREE.Vector3((Math.random() - 0.5) * 5, Math.random() * 4, (Math.random() - 0.5) * 5),
+      life: 0.28 + Math.random() * 0.28,
+      maxLife: 0.56
+    });
+  }
+}
+
+function updateCombatEffects(delta) {
+  for (let i = combatEffects.length - 1; i >= 0; i--) {
+    const effect = combatEffects[i];
+    effect.life -= delta;
+    effect.mesh.position.addScaledVector(effect.velocity, delta);
+    effect.velocity.y -= 8 * delta;
+    effect.mesh.material.opacity = Math.max(0, effect.life / effect.maxLife);
+    effect.mesh.scale.multiplyScalar(1 + delta * 1.8);
+    if (effect.life <= 0) {
+      scene.remove(effect.mesh);
+      effect.mesh.geometry.dispose();
+      effect.mesh.material.dispose();
+      combatEffects.splice(i, 1);
+    }
+  }
+}
 
 function fireProjectile(origin, targetPos, config) {
   const dir = targetPos.clone().sub(origin).normalize();
@@ -2006,17 +2220,24 @@ function updateKeeperAttacks(delta) {
             source: 'MORTAR CANNON'
           });
         } else if (enemy.type === 'boss') {
-          for (const side of [-0.9, 0.9]) {
-            const start = enemy.group.position.clone().setY(2.2);
-            start.add(new THREE.Vector3(side, 0, 0));
-            const target = player.position.clone().setY(1.3);
-            fireProjectile(start, target, {
-              color: 0xff1133,
-              radius: 0.45,
-              speed: 13,
-              damage: 28,
-              source: 'DOORKEEPER CANNON'
-            });
+          const phase = enemy.phase || 1;
+          const fan = phase === 1 ? [-0.075, 0.075] : phase === 2 ? [-0.22, 0, 0.22] : [-0.34, -0.17, 0, 0.17, 0.34];
+          for (const side of [-1, 1]) {
+            for (const spread of fan) {
+              const start = enemy.group.position.clone().setY(2.2);
+              start.add(new THREE.Vector3(side * 0.9, 0, -0.7));
+              const target = player.position.clone().setY(1.3);
+              const direction = target.clone().sub(start).normalize();
+              direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), spread);
+              const aimedTarget = start.clone().add(direction.multiplyScalar(30));
+              fireProjectile(start, aimedTarget, {
+                color: phase === 3 ? 0xff3355 : 0xff1133,
+                radius: phase === 3 ? 0.36 : 0.4,
+                speed: phase === 3 ? 16 : 13,
+                damage: phase === 3 ? 19 : 16,
+                source: 'DOORKEEPER CANNON'
+              });
+            }
           }
         }
       }
@@ -2032,14 +2253,16 @@ function updateKeeperAttacks(delta) {
         enemy.attackCooldown = 2.8 * swarm;
         enemy.attackWindup = 0.4;
       } else if (enemy.type === 'boss') {
+        if (enemy.introTimer > 0) continue;
+        const bossPhase = enemy.phase || 1;
         if (distToPlayer <= 3.8 && enemy.slamCooldown <= 0) {
-          enemy.slamCooldown = 3.5;
-          applyPlayerDamage(32, 'GROUND SLAM');
-          shake = Math.min(1.5, shake + 0.8);
+          enemy.slamCooldown = bossPhase === 3 ? 2.5 : 3.5;
+          applyPlayerDamage(bossPhase === 3 ? 38 : 32, 'GROUND SLAM');
+          shake = Math.min(1.5, shake + 1.0);
           showMessage('⚠ BOSS GROUND SLAM!', '#ff0033');
-        } else if (distToPlayer <= 26 && distToPlayer >= 4.0 && enemy.attackCooldown <= 0) {
-          enemy.attackCooldown = 2.4;
-          enemy.attackWindup = 0.55;
+        } else if (distToPlayer <= 30 && distToPlayer >= 4.0 && enemy.attackCooldown <= 0) {
+          enemy.attackCooldown = bossPhase === 3 ? 1.35 : bossPhase === 2 ? 1.8 : 2.4;
+          enemy.attackWindup = bossPhase === 3 ? 0.38 : 0.55;
         }
       }
     }
@@ -2180,13 +2403,25 @@ function shoot() {
   } else if (firstEnemy && !blocked) {
     const enemy = enemies.find(e => e.body === firstEnemy.object);
     if (enemy) {
-      const dmg = enemy.type === 'boss' ? 24 : 35;
-      enemy.hp -= dmg;
+      const dmg = enemy.type === 'boss' ? 18 : 35;
       let killed = false;
+
+      if (enemy.type === 'boss' && enemy.shieldHp > 0) {
+        enemy.shieldHp = Math.max(0, enemy.shieldHp - dmg);
+        if (enemy.shieldHp === 0) {
+          if (enemy.shieldMesh) enemy.shieldMesh.visible = false;
+          showMessage('⚡ WARDEN SHIELD DESTROYED — TARGET EXPOSED!', '#00f0ff');
+        } else {
+          showMessage('WARDEN SHIELD HIT', '#55dfff');
+        }
+      } else {
+        enemy.hp -= dmg;
+      }
 
       if (enemy.hp <= 0) {
         score += enemy.points;
         kills++;
+        mana = Math.min(MAX_MANA, mana + 20);
         removeEnemy(enemy);
         killed = true;
       }
@@ -2194,6 +2429,8 @@ function shoot() {
       showHitMarker(killed);
     }
   }
+
+  if (!firstEnemy && !buttonIsFirst) spawnCombatImpact(end, 0xffd27a, 4);
 
   const kick = 0.011 * (1 - 0.4 * ads);
   const applied = Math.max(0, Math.min(kick, 0.6 - pitch));
@@ -2311,11 +2548,17 @@ function updateHUD() {
   const bossBarWrap = $('boss-bar-wrap');
   if (boss) {
     const distToBoss = player.position.distanceTo(boss.group.position);
-    if (distToBoss < 32 || boss.hp < boss.maxHp) {
+    if (distToBoss < 32 || boss.hp < boss.maxHp || boss.shieldHp < boss.maxShieldHp) {
       bossBarWrap?.classList.add('active');
       const bossPct = Math.max(0, (boss.hp / boss.maxHp) * 100);
       const fill = $('boss-bar-fill');
       if (fill) fill.style.width = `${bossPct}%`;
+      const shieldPct = Math.max(0, (boss.shieldHp / boss.maxShieldHp) * 100);
+      const shieldFill = $('boss-shield-fill');
+      if (shieldFill) shieldFill.style.width = `${shieldPct}%`;
+      const shieldStatus = $('boss-shield-status');
+      if (shieldStatus) shieldStatus.textContent = boss.shieldHp > 0 ? 'ACTIVE' : 'BREACHED';
+      if (shieldStatus) shieldStatus.style.color = boss.shieldHp > 0 ? '#62eaff' : '#ffbb55';
     } else {
       bossBarWrap?.classList.remove('active');
     }
@@ -2410,6 +2653,7 @@ function endGame(won, title, description) {
   gameOver = true;
   firing = false;
   document.exitPointerLock?.();
+  document.body.classList.add(won ? 'heist-victory' : 'heist-defeat');
 
   const gameOverEl = $('game-over');
   const resultBox = $('result-box');
@@ -2470,7 +2714,7 @@ const delta = Math.min(clock.getDelta(), 0.04);
       shield = Math.min(MAX_SHIELD, shield + 25 * delta);
     }
 
-    mana = Math.min(MAX_MANA, mana + 14 * delta);
+      // Cyber mana is earned through eliminations only. No passive regeneration.
     if (empCooldown > 0) empCooldown -= delta;
     if (aegisCooldown > 0) aegisCooldown -= delta;
     if (shieldInvulnerableTimer > 0) shieldInvulnerableTimer -= delta;
@@ -2480,6 +2724,7 @@ const delta = Math.min(clock.getDelta(), 0.04);
     updateFeedback(delta);
     animateCharacter(delta);
     updateShockwaves(delta);
+    updateCombatEffects(delta);
     updatePortalVortex(delta);
     updateLaserGates(delta);
 

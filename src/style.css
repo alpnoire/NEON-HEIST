@@ -236,6 +236,18 @@ canvas {
   text-shadow: 0 0 8px rgba(255, 51, 85, 0.6);
 }
 
+.boss-shield-label-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin: 3px 0 4px;
+  color: #62eaff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px rgba(0, 220, 255, 0.55);
+}
+
 .boss-track {
   width: 100%;
   height: 9px;
@@ -249,6 +261,22 @@ canvas {
   width: 100%;
   height: 100%;
   background: linear-gradient(90deg, #ff0055, #ff7700);
+  transition: width 0.15s ease-out;
+}
+
+.boss-shield-track {
+  height: 7px;
+  margin-bottom: 5px;
+  border-color: #00dfff;
+  background: rgba(0, 25, 40, 0.9);
+  box-shadow: 0 0 10px rgba(0, 220, 255, 0.35);
+}
+
+#boss-shield-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #0077ff, #55f4ff);
+  box-shadow: 0 0 10px rgba(0, 220, 255, 0.8);
   transition: width 0.15s ease-out;
 }
 
@@ -955,4 +983,42 @@ canvas {
   font-size: 11px;
   line-height: 2;
   letter-spacing: 1.5px;
+}
+
+/* COMBAT POLISH: impact sparks, boss escalation and cinematic result states */
+#boss-bar-wrap.active {
+  animation: bossHudPulse 2.2s ease-in-out infinite;
+}
+@keyframes bossHudPulse {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(255, 35, 75, .18)); }
+  50% { filter: drop-shadow(0 0 14px rgba(255, 35, 75, .55)); }
+}
+#game-over.active .result-box {
+  animation: resultArrival .72s cubic-bezier(.18,.82,.22,1) both;
+}
+#game-over.active .result-metrics,
+#game-over.active .leaderboard,
+#game-over.active .result-actions {
+  animation: resultDetails .9s .2s ease-out both;
+}
+@keyframes resultArrival {
+  0% { opacity: 0; transform: translateY(28px) scale(.94); filter: blur(8px); }
+  70% { opacity: 1; transform: translateY(-3px) scale(1.01); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes resultDetails {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.heist-victory #game-over {
+  background: radial-gradient(circle at center, rgba(0,255,170,.18), rgba(2,8,16,.94) 68%);
+}
+body.heist-defeat #game-over {
+  background: radial-gradient(circle at center, rgba(255,35,65,.18), rgba(2,8,16,.96) 68%);
+}
+body.heist-victory #result-title {
+  text-shadow: 0 0 18px rgba(0,255,170,.65);
+}
+body.heist-defeat #result-title {
+  text-shadow: 0 0 18px rgba(255,35,65,.65);
 }

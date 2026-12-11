@@ -201,8 +201,22 @@ export function createGameAudio() {
 
   function gunshot() {
     init();
-    noise(0.09, 0.3);
-    tone(90, 0.12, 'square', 0.12);
+    // A tighter, punchier sci-fi rifle report: sharp transient, low-end body, and a short mechanical tail.
+    noise(0.085, 0.34);
+    const now = context.currentTime;
+    const body = context.createOscillator();
+    const bodyGain = context.createGain();
+    body.type = 'sawtooth';
+    body.frequency.setValueAtTime(125, now);
+    body.frequency.exponentialRampToValueAtTime(42, now + 0.095);
+    bodyGain.gain.setValueAtTime(0.19, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    body.connect(bodyGain);
+    bodyGain.connect(sfxBus);
+    body.start(now);
+    body.stop(now + 0.12);
+    tone(1450, 0.025, 'square', 0.045);
+    tone(75, 0.16, 'triangle', 0.1);
   }
 
   function emp() {
