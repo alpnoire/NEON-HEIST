@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "desktop": "npm run build && node launcher.cjs"
+    "desktop": "npm run build && node launcher.cjs",
+    "portable": "npm run build && node make-portable.cjs"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.8.3",
