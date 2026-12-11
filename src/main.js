@@ -130,6 +130,7 @@ const PLAYER_NAME_KEY = 'neon_heist_player_name';
 
 let playerName = localStorage.getItem(PLAYER_NAME_KEY) || 'GHOST';
 let gameStarted = false;
+let gamePaused = false;
 
 const GAME_TIME = 150;
 const CELL = 6;
@@ -2704,7 +2705,7 @@ const delta = Math.min(clock.getDelta(), 0.04);
     return;
   }
 
-  if (!gameOver) {
+  if (!gameOver && !gamePaused) {
     timeLeft = Math.max(0, timeLeft - delta);
     shootCooldown = Math.max(0, shootCooldown - delta);
 
@@ -2800,6 +2801,8 @@ function startGame() {
   if (startModal) startModal.classList.remove('active');
 
   gameStarted = true;
+  gamePaused = false;
+  $('pause-modal')?.classList.remove('active');
   gameAudio.start();
   gameAudio.setMood('ambient');
   currentAudioMood = 'ambient';
@@ -2830,6 +2833,29 @@ const hudNameInit = $('hud-player-name');
 if (hudNameInit) hudNameInit.textContent = playerName;
 
 // =============================================
+// PAUSE / RESUME FLOW
+// =============================================
+
+function pauseGame() {
+  if (!gameStarted || gameOver || gamePaused) return;
+  gamePaused = true;
+  firing = false;
+  aiming = false;
+  document.exitPointerLock?.();
+  $('pause-modal')?.classList.add('active');
+}
+
+function resumeGame() {
+  if (!gameStarted || gameOver || !gamePaused) return;
+  gamePaused = false;
+  $('pause-modal')?.classList.remove('active');
+  renderer.domElement.requestPointerLock?.();
+}
+
+$('resume-game-btn')?.addEventListener('click', resumeGame);
+$('pause-restart-btn')?.addEventListener('click', () => location.reload());
+
+// =============================================
 // KEYBOARD & MOUSE EVENT HANDLERS
 // =============================================
 
@@ -2841,6 +2867,14 @@ window.addEventListener('keydown', event => {
     return;
   }
 
+  if (event.code === 'Escape' && !gameOver) {
+    event.preventDefault();
+    if (gamePaused) resumeGame();
+    else pauseGame();
+    return;
+  }
+
+  if (gamePaused) return;
   keys[event.code] = true;
 
   if (event.code === 'KeyQ') {
@@ -2861,6 +2895,7 @@ window.addEventListener('keyup', event => {
 window.addEventListener('blur', () => {
   firing = false;
   for (const k in keys) keys[k] = false;
+  if (gameStarted && !gameOver && !gamePaused) pauseGame();
 });
 
 const MOUSE_SENSITIVITY = 0.0022;
@@ -2916,6 +2951,33 @@ document.addEventListener('mousemove', event => {
   if (dy > 0) recoilDebt = Math.max(0, recoilDebt - dy);
   pitch = THREE.MathUtils.clamp(pitch, -0.5, 0.6);
 });
+
+const changeNameBtn = $('change-name-btn');
+if (changeNameBtn) {
+  changeNameBtn.addEventListener('click', () => {
+    const entered = window.prompt('ENTER NEW CALLSIGN', playerName);
+    if (entered === null) return;
+    const nextName = entered.trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, '').slice(0, 14);
+    if (!nextName) return;
+
+    const previousName = playerName;
+    playerName = nextName;
+    try { localStorage.setItem(PLAYER_NAME_KEY, playerName); } catch (error) {}
+    const hudName = $('hud-player-name');
+    if (hudName) hudName.textContent = playerName;
+    const metricName = $('metric-name');
+    if (metricName) metricName.textContent = playerName;
+
+    const entries = getLeaderboard();
+    const status = timeLeft <= 0 ? 'COLLAPSED' : (bossDefeated && exitDoorUnlocked ? 'ESCAPED' : 'FALLEN');
+    const entry = entries.find(item => item.name === previousName && item.score === score && item.kills === kills && item.status === status);
+    if (entry) {
+      entry.name = playerName;
+      try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(entries)); } catch (error) {}
+    }
+    renderLeaderboard({ name: playerName, score, kills, status });
+  });
+}
 
 const restartBtn = $('restart');
 if (restartBtn) {

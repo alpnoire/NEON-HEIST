@@ -24,7 +24,7 @@
             <input
               id="player-name-input"
               type="text"
-              maxlength="16"
+              maxlength="14"
               placeholder="Enter your name..."
               autocomplete="off"
               spellcheck="false"
@@ -37,9 +37,21 @@
 
         <div class="controls-guide">
           <p><b>WASD</b> Move &bull; <b>MOUSE</b> Aim &bull; <b>LEFT CLICK</b> Shoot &bull; <b>RIGHT CLICK</b> Aim Down Sights</p>
-          <p><b>SHIFT</b> Sprint &bull; <b>[Q]</b> EMP Blast &bull; <b>[E]</b> Shield Boost</p>
+          <p><b>SHIFT</b> Sprint &bull; <b>[Q]</b> EMP Blast &bull; <b>[E]</b> Shield Boost &bull; <b>ESC</b> Pause</p>
           <p><b>ADS</b> and shoot the tiny button to kill a laser grid</p>
         </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-modal" class="modal-overlay pause-overlay">
+      <div class="pause-box">
+        <p class="pause-kicker">OPERATOR STATUS</p>
+        <h2>MISSION PAUSED</h2>
+        <p class="pause-copy">The metro clock is on hold. Regroup, then get back to the extraction route.</p>
+        <button id="resume-game-btn" class="play-btn">RESUME MISSION</button>
+        <button id="pause-restart-btn" class="btn-secondary">RESTART MISSION</button>
+        <p class="pause-footnote">PRESS ESC TO RESUME</p>
       </div>
     </div>
 
@@ -147,7 +159,7 @@
     <div class="controls-hint">
       <span>WASD</span> MOVE | <span>SHIFT</span> SPRINT<br>
       <span>LMB</span> SHOOT | <span>RMB</span> ADS ZOOM<br>
-      <span>[Q]</span> EMP NOVA | <span>[E]</span> KINETIC AEGIS<br>
+      <span>[Q]</span> EMP NOVA | <span>[E]</span> KINETIC AEGIS | <span>ESC</span> PAUSE<br>
       <span>ADS</span> SHOOT LASER BUTTON TO CUT GRID
     </div>
 

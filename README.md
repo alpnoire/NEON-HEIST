@@ -4,13 +4,15 @@
 
 ## Features
 
-- First-person 3D shooter gameplay in a procedurally generated maze-like metro environment.
+- Third-person 3D shooter gameplay in a procedurally generated maze-like metro environment.
 - Multiple enemy types, including runners, drones, brutes, and a boss encounter.
 - Combat with mouse aiming, shooting, and aim-down-sights support.
 - Special abilities: **EMP Nova** to disrupt enemies and **Kinetic Aegis** for temporary protection.
 - Sprinting, health, mana, cooldowns, score, and kill tracking.
-- Laser security gates that must be disabled to clear the escape route.
-- Dynamic audio that shifts between ambient, combat, and boss moods, with sound effects for gameplay actions.
+- Laser security gates, timed tripwire traps, and shootable cutoff controls that secure the escape route.
+- A smoother shoulder camera with eased aim-down-sights transitions and controlled recoil.
+- A pause/resume menu that freezes the mission clock and automatically pauses when the game window loses focus.
+- Dynamic audio that shifts between ambient, combat, and boss moods, with a layered synthesized plasma-rifle firing effect.
 - Difficulty progression and a local top-10 leaderboard.
 
 ## Gameplay Gallery
@@ -41,7 +43,7 @@
 | `Shift` | Sprint |
 | `Q` | EMP Nova |
 | `E` | Kinetic Aegis |
-| `Esc` | Release mouse pointer lock |
+| `Esc` | Pause / resume mission |
 
 ## Getting Started
 

@@ -1022,3 +1022,139 @@ body.heist-victory #result-title {
 body.heist-defeat #result-title {
   text-shadow: 0 0 18px rgba(255,35,65,.65);
 }
+
+/* PAUSE MENU */
+.pause-overlay {
+  background: rgba(3, 8, 14, 0.82);
+  backdrop-filter: blur(12px);
+}
+.pause-box {
+  width: min(92vw, 430px);
+  padding: 38px;
+  text-align: center;
+  background: linear-gradient(145deg, #101d2b, #080f18);
+  border: 1px solid rgba(0, 229, 255, 0.75);
+  border-radius: 10px;
+  box-shadow: 0 0 48px rgba(0, 220, 255, 0.22), inset 0 0 28px rgba(0, 220, 255, 0.04);
+}
+.pause-kicker {
+  color: #ffbd4a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+}
+.pause-box h2 {
+  color: #eafaff;
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+}
+.pause-copy {
+  color: #91adbf;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 14px 0 24px;
+}
+.pause-box .play-btn,
+.pause-box .btn-secondary {
+  width: 100%;
+  margin-top: 10px;
+}
+.pause-footnote {
+  color: #527287;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top: 20px;
+}
+.controls-hint { bottom: 205px; }
+@media (max-width: 700px) {
+  .topbar { left: 12px; right: 12px; top: 10px; }
+  .logo { font-size: 17px; letter-spacing: 2px; }
+  .timer-display { font-size: 24px; }
+  .objective-tag { font-size: 8px; letter-spacing: 0.7px; }
+  .vital-panel { left: 12px; bottom: 12px; width: min(42vw, 210px); gap: 6px; }
+  .abilities-dock { left: auto; right: 12px; bottom: 12px; gap: 8px; }
+  .controls-hint { display: none; }
+  #audio-panel { right: 10px; bottom: 82px; width: 150px; }
+  #boss-bar-wrap { top: 104px; }
+  #message { top: 155px; font-size: 10px; letter-spacing: 2px; }
+  .pause-box { padding: 28px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #boss-bar-wrap.active,
+  #game-over.active .result-box,
+  .timer-display.danger {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* START SCREEN CONTROLS: keep the HTML class names and theme in sync */
+.game-title {
+  color: #f4fbff;
+  font-size: 36px;
+  font-weight: 950;
+  letter-spacing: 4px;
+  line-height: 1.1;
+  text-shadow: 0 0 18px rgba(0, 220, 255, 0.45);
+}
+.game-title span { color: #00e5ff; }
+.game-subtitle {
+  color: #86aabd;
+  font-size: 12px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+.name-section {
+  margin: 28px 0 20px;
+  text-align: left;
+}
+.name-section label {
+  display: block;
+  color: #00e5ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.play-btn {
+  width: 100%;
+  padding: 14px 22px;
+  border: 1px solid #65f5ff;
+  border-radius: 4px;
+  background: linear-gradient(100deg, #00bcd4, #00e5ff);
+  color: #04121b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 2.5px;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(0, 223, 255, 0.34);
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+.play-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 0 26px rgba(0, 223, 255, 0.55);
+}
+.play-btn:active { transform: translateY(0); }
+.play-btn:focus-visible,
+.btn-secondary:focus-visible,
+#audio-mute-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.controls-guide {
+  margin-top: 20px;
+  color: #8caabd;
+  font-size: 10px;
+  line-height: 1.9;
+  letter-spacing: 0.3px;
+}
+.controls-guide b { color: #e7faff; }
