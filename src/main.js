@@ -1648,6 +1648,14 @@ const enemySettings = {
     radius: 0.9,
     height: 1.8
   },
+  creeper: {
+    hp: 125,
+    speed: 3.0,
+    damage: 34,
+    points: 280,
+    radius: 0.62,
+    height: 1.8
+  },
   drone: {
     hp: 65,
     speed: 4.5,
@@ -1746,6 +1754,38 @@ function buildBruteModel(group) {
   eye.position.set(0, 1.95, -0.38);
   group.add(eye);
 
+  return torso;
+}
+
+function buildCreeperModel(group) {
+  const shell = new THREE.MeshStandardMaterial({ color: 0x25a94b, roughness: 0.62, metalness: 0.08 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x123d2b, roughness: 0.78 });
+  const glow = new THREE.MeshBasicMaterial({ color: 0x8dff38 });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.0, 0.62), shell);
+  torso.position.y = 1.05;
+  group.add(torso);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.72), shell);
+  head.position.set(0, 1.88, -0.04);
+  group.add(head);
+  const face = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.035), dark);
+  face.position.set(0, 1.91, -0.41);
+  group.add(face);
+  for (const x of [-0.13, 0.13]) {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.045), glow);
+    eye.position.set(x, 1.98, -0.438);
+    group.add(eye);
+  }
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.045), glow);
+  mouth.position.set(0, 1.82, -0.44);
+  group.add(mouth);
+  for (const x of [-0.25, 0.25]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.58, 0.28), dark);
+    leg.position.set(x, 0.29, 0);
+    group.add(leg);
+  }
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), glow);
+  core.position.set(0, 1.05, 0.33);
+  group.add(core);
   return torso;
 }
 
@@ -1897,6 +1937,8 @@ function spawnEnemy(type, forcedPos = null) {
     bodyMesh = buildBossModel(group);
   } else if (type === 'runner') {
     bodyMesh = buildRunnerModel(group);
+  } else if (type === 'creeper') {
+    bodyMesh = buildCreeperModel(group);
   } else {
     bodyMesh = buildBruteModel(group);
   }
@@ -2077,6 +2119,10 @@ function updateEnemies(delta) {
     } else if (enemy.type === 'brute') {
       enemy.group.position.y = Math.sin(clock.elapsedTime * 2.8 + enemy.hoverPhase) * 0.035;
       enemy.group.rotation.z = Math.sin(clock.elapsedTime * 1.8 + enemy.hoverPhase) * 0.018;
+    } else if (enemy.type === 'creeper') {
+      const pulse = 1 + Math.max(0, Math.sin(clock.elapsedTime * 5 + enemy.hoverPhase)) * 0.055;
+      enemy.group.scale.set(pulse, 1 + (pulse - 1) * 0.65, pulse);
+      enemy.group.position.y = Math.abs(Math.sin(clock.elapsedTime * 7 + enemy.hoverPhase)) * 0.045;
     }
 
     const cell = cellAt(enemy.group.position);
@@ -2200,6 +2246,13 @@ function updateKeeperAttacks(delta) {
           if (distToPlayer < 2.5) {
             applyPlayerDamage(enemy.damage, 'MUTANT STRIKE');
           }
+        } else if (enemy.type === 'creeper') {
+          if (distToPlayer < 4.2) {
+            applyPlayerDamage(enemy.damage, 'CREEPER BLAST');
+            shake = Math.min(1.5, shake + 0.75);
+            spawnCombatImpact(enemy.group.position.clone().add(new THREE.Vector3(0, 1, 0)), 0x7dff45, 28);
+            removeEnemy(enemy);
+          }
         } else if (enemy.type === 'drone') {
           const start = enemy.group.position.clone();
           const target = player.position.clone().setY(1.4);
@@ -2247,6 +2300,10 @@ function updateKeeperAttacks(delta) {
       if (enemy.type === 'runner' && distToPlayer <= (swarmActive ? 2.6 : 2.2) && enemy.attackCooldown <= 0) {
         enemy.attackCooldown = 1.7 * swarm;
         enemy.attackWindup = 0.28;
+      } else if (enemy.type === 'creeper' && distToPlayer <= 3.6 && enemy.attackCooldown <= 0) {
+        enemy.attackCooldown = 4.0 * swarm;
+        enemy.attackWindup = 0.72;
+        showMessage('⚠ CREEPER CHARGING! GET BACK!', '#8dff38');
       } else if (enemy.type === 'drone' && distToPlayer <= 20 && enemy.attackCooldown <= 0) {
         enemy.attackCooldown = 2.2 * swarm;
         enemy.attackWindup = 0.28;
@@ -2742,12 +2799,14 @@ const delta = Math.min(clock.getDelta(), 0.04);
     const spawnCap = swarmActive ? 14 : 9;
     if (spawnTimer <= 0 && enemies.length < spawnCap) {
       const rand = Math.random();
-      if (rand < 0.45) {
+      if (rand < 0.30) {
         spawnEnemy('runner');
-      } else if (rand < 0.8) {
+      } else if (rand < 0.52) {
         spawnEnemy('drone');
-      } else {
+      } else if (rand < 0.72) {
         spawnEnemy('brute');
+      } else {
+        spawnEnemy('creeper');
       }
       spawnTimer = swarmActive
         ? 1.15
