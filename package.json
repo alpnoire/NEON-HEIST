@@ -1,12 +1,13 @@
 {
   "name": "neon-heist",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop": "npm run build && node launcher.cjs"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.8.3",

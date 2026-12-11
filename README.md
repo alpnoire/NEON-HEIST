@@ -2,6 +2,16 @@
 
 **Metro Assault & Escape** is a cyberpunk-inspired 3D browser shooter built with **Three.js** and **Vite**. Fight through a neon-lit metro environment, survive enemy waves, take down the boss, disable the laser security systems, and escape through the vault portal.
 
+## Run as a Windows desktop app
+
+NEON HEIST now has a one-click local desktop launcher. It opens in a clean app window using the installed Google Chrome or Microsoft Edge engine. No VS Code, development server, or internet connection is needed during normal play.
+
+- Double-click the **NEON HEIST** shortcut on the Windows Desktop or find it in the Start Menu.
+- You can also double-click `Launch NEON HEIST.vbs` in this project folder.
+- To rebuild after changing the game source, run `npm run build` once. The desktop shortcut then opens the refreshed build.
+- The launcher serves the bundled game only on your own computer and automatically stops its local server when the app window closes.
+- Game scores and browser preferences are kept in a dedicated local app profile.
+
 ## Features
 
 - Third-person 3D shooter gameplay in a procedurally generated maze-like metro environment.
